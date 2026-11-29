@@ -2,57 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class LeverancierController extends Controller
 {
-    /**
-     * USERSTORY 1 - Scenario 1 & 2
-     * Toon het overzicht van alle leveranciers met het aantal geleverde producten.
-     * Gesorteerd op aantal producten (aflopend).
-     * Roept de Stored Procedure sp_GetLeveranciersOverzicht aan.
-     */
-    public function overzicht()
+    private const PER_PAGINA = 4;
+
+    public function overzicht(Request $request): View
     {
-        // Roep de stored procedure aan via PDO (Laravel DB::select)
-        $leveranciers = DB::select('CALL sp_GetLeveranciersOverzicht()');
+        $pagina = $this->paginanummer($request);
+        [$records, $totalen] = DB::selectResultSets('CALL sp_GetLeveranciersOverzichtPagina(?)', [
+            ($pagina - 1) * self::PER_PAGINA,
+        ]);
+        $leveranciers = $this->paginator($request, $records, (int) $totalen[0]->Totaal, $pagina);
 
         return view('leverancier.overzicht', compact('leveranciers'));
     }
 
-    /**
-     * USERSTORY 1 - Scenario 1 & 2
-     * Toon de geleverde producten van één specifieke leverancier.
-     * Scenario 2: Als er geen producten zijn, toon een melding + redirect na 3 seconden.
-     *
-     * @param int $leverancierId  Het ID van de leverancier
-     */
-    public function geleverdeProducten($leverancierId)
+    public function geleverdeProducten(Request $request, string $leverancierId): View
     {
-        // Haal de leverancier op (veilig met parameterbinding)
-        $leverancier = DB::select(
+        $leverancier = DB::selectOne(
             'SELECT Id, Naam, ContactPersoon, LeverancierNummer, Mobiel FROM Leverancier WHERE Id = ?',
             [$leverancierId]
         );
+        abort_if($leverancier === null, 404, 'Leverancier niet gevonden');
 
-        // Controleer of de leverancier bestaat
-        if (empty($leverancier)) {
-            abort(404, 'Leverancier niet gevonden');
-        }
+        $pagina = $this->paginanummer($request);
+        [$records, $totalen] = DB::selectResultSets('CALL sp_GetGeleverdeProductenPagina(?, ?)', [
+            $leverancierId, ($pagina - 1) * self::PER_PAGINA,
+        ]);
+        $producten = $this->paginator($request, $records, (int) $totalen[0]->Totaal, $pagina);
+        $geenProducten = $producten->total() === 0;
 
-        $leverancier = $leverancier[0];
+        return view('leverancier.geleverde-producten', compact('leverancier', 'producten', 'geenProducten'));
+    }
 
-        // Roep de stored procedure aan: geleverde producten van deze leverancier
-        $producten = DB::select('CALL sp_GetGeleverdeProducten(?)', [$leverancierId]);
+    private function paginanummer(Request $request): int
+    {
+        return min(max($request->integer('page', 1), 1), 1073741824);
+    }
 
-        // Geen producten = Scenario 2 (bijv. Quality Street)
-        $geenProducten = empty($producten);
-
-        return view('leverancier.geleverde-producten', compact(
-            'leverancier',
-            'producten',
-            'geenProducten'
-        ));
+    private function paginator(Request $request, array $records, int $totaal, int $pagina): LengthAwarePaginator
+    {
+        return (new LengthAwarePaginator($records, $totaal, self::PER_PAGINA, $pagina, [
+            'path' => $request->url(),
+        ]))->withQueryString();
     }
 }

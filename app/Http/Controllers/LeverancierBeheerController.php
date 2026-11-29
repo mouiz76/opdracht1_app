@@ -27,21 +27,26 @@ class LeverancierBeheerController extends Controller
 
     public function edit(int $leverancierId): View
     {
+        if (session()->has('leverancierResultaat')) {
+            return view('leverancier.beheer.wijzigen', ['leverancierId' => $leverancierId]);
+        }
+
         return $this->formulierView('leverancier.beheer.wijzigen', $leverancierId);
     }
 
     public function update(UpdateLeverancierRequest $request, int $leverancierId): RedirectResponse
     {
-        $leverancier = $this->leveranciers->details($leverancierId);
-        abort_if($leverancier === null, 404);
-
         $gegevens = $request->validated();
-        $simuleerStoring = app()->environment('testing')
-            && config('app.simuleer_leveranciersstoring')
-            && $leverancier->Naam === 'De Bron'
-            && $gegevens['Mobiel'] === '06-39398825';
 
         try {
+            $leverancier = $this->leveranciers->details($leverancierId);
+            abort_if($leverancier === null, 404);
+
+            $simuleerStoring = app()->environment('local', 'testing')
+                && config('app.simuleer_leveranciersstoring')
+                && $leverancier->Naam === 'De Bron'
+                && $gegevens['Mobiel'] === '06-39398825';
+
             $this->leveranciers->wijzig($leverancierId, $gegevens, $simuleerStoring);
             $melding = 'De wijzigingen zijn doorgevoerd';
             $gelukt = true;
@@ -63,6 +68,10 @@ class LeverancierBeheerController extends Controller
         $leverancier = $this->leveranciers->details($leverancierId);
         abort_if($leverancier === null, 404);
 
-        return view($view, ['leverancier' => $leverancier, 'velden' => UpdateLeverancierRequest::VELDEN]);
+        return view($view, [
+            'leverancier' => $leverancier,
+            'leverancierId' => $leverancierId,
+            'velden' => UpdateLeverancierRequest::VELDEN,
+        ]);
     }
 }

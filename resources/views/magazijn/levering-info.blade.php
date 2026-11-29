@@ -43,7 +43,7 @@
                                         </td>
                                     </tr>
                                 </tbody>
-                            </table>
+                        </table>
                         </div>
 
                         {{-- Na 4 seconden doorverwijzen naar Overzicht Magazijn Jamin --}}
@@ -119,6 +119,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            <x-paginering :pagina="$leveringen" />
                         </div>
                     @endif
 

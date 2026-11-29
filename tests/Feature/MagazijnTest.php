@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Models\Product;
+use Illuminate\Support\Facades\DB;
 
 test('authenticated user can view magazijn overview', function () {
     $user = User::factory()->create();
@@ -9,7 +9,11 @@ test('authenticated user can view magazijn overview', function () {
     $response = $this->actingAs($user)->get(route('magazijn.overzicht'));
 
     $response->assertStatus(200);
-    $response->assertSee('Overzicht Magazijn Jamin');
+    $response->assertSee('Overzicht Magazijn Jamin')->assertSee('Volgende')
+        ->assertViewHas('magazijnItems', fn ($pagina) => $pagina->count() === 4 && $pagina->total() === 13);
+
+    $this->get(route('magazijn.overzicht', ['page' => 2]))->assertOk()->assertSee('Vorige')
+        ->assertViewHas('magazijnItems', fn ($pagina) => $pagina->count() === 4 && $pagina->currentPage() === 2);
 });
 
 test('authenticated user can view levering info for product with stock', function () {
@@ -41,7 +45,9 @@ test('authenticated user can view allergenen info for product with allergenen', 
 
     $response->assertStatus(200);
     $response->assertSee('Overzicht Allergenen - Zoute Ruitjes');
-    $response->assertSee('Gluten');
+    $response->assertSee('Gluten')->assertViewHas('allergenen', fn ($pagina) => $pagina->perPage() === 4);
+
+    $this->get(route('magazijn.allergenen-info', [13, 'page' => 2]))->assertOk()->assertViewHas('geenAllergenen', false);
 });
 
 test('authenticated user sees no allergenen message for cola flesjes', function () {
@@ -52,4 +58,25 @@ test('authenticated user sees no allergenen message for cola flesjes', function 
 
     $response->assertStatus(200);
     $response->assertSee('In dit product zitten geen stoffen die een allergische reactie kunnen veroorzaken');
+});
+
+test('leveringen en allergenen hebben werkende pagina links bij meer dan vier records', function () {
+    $this->actingAs(User::factory()->make());
+
+    foreach ([
+        ['ProductPerLeverancier', 'magazijn.levering-info', 'leveringen', 1],
+        ['ProductPerAllergeen', 'magazijn.allergenen-info', 'allergenen', 13],
+    ] as [$tabel, $route, $viewVariabele, $productId]) {
+        $records = DB::table($tabel)->where('ProductId', $productId);
+        $extraRecord = (array) $records->first();
+        unset($extraRecord['Id']);
+        DB::table($tabel)->insert(array_fill(0, 5 - $records->count(), $extraRecord));
+
+        $eerstePagina = $this->get(route($route, $productId))->assertOk()->assertSee('Volgende')->viewData($viewVariabele);
+        $tweedePagina = $this->get($eerstePagina->nextPageUrl())->assertOk()->assertSee('Vorige')->viewData($viewVariabele);
+
+        expect($eerstePagina->count())->toBe(4)
+            ->and($tweedePagina->count())->toBe(1)
+            ->and($tweedePagina->previousPageUrl())->toBe(route($route, [$productId, 'page' => 1]));
+    }
 });

@@ -5,15 +5,26 @@
  * Dit script test rechtstreeks tegen de MySQL database via Laravel.
  */
 
-require __DIR__ . '/../vendor/autoload.php';
-$app = require_once __DIR__ . '/../bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+$testdatabase = getenv('JAMIN_MYSQL_TEST_DATABASE');
+if (! is_string($testdatabase) || ! preg_match('/^jamin_[a-z0-9_]+_test$/D', $testdatabase)) {
+    fwrite(STDERR, "Stel JAMIN_MYSQL_TEST_DATABASE in op een afzonderlijk, gemigreerd MySQL-testschema.\n");
+    exit(1);
+}
+
+require __DIR__.'/../vendor/autoload.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+config(['database.connections.mysql.database' => $testdatabase, 'database.connections.mysql.url' => null]);
+DB::setDefaultConnection('mysql');
 
 echo "====================================================\n";
 echo "TEST SUITE: BACKEND OPDRACHT 2 JAMIN - ALLE SCENARIO'S\n";
@@ -22,7 +33,8 @@ echo "====================================================\n\n";
 $passCount = 0;
 $failCount = 0;
 
-function assertTest($description, $condition) {
+function assertTest($description, $condition)
+{
     global $passCount, $failCount;
     if ($condition) {
         echo "  [PASS] $description\n";
@@ -35,8 +47,9 @@ function assertTest($description, $condition) {
 
 // Haal testgebruiker op
 $user = User::first();
-if (!$user) {
-    die("Geen gebruiker gevonden in database.\n");
+if (! $user) {
+    fwrite(STDERR, "Geen testgebruiker gevonden in het testschema.\n");
+    exit(1);
 }
 Auth::login($user);
 
@@ -85,18 +98,21 @@ echo "\n";
 echo "--- TEST GROEP 2: US 1 - Scenario 1 (Overzicht leverancier & Geleverde producten) ---\n";
 
 $req1 = Request::create(route('leverancier.overzicht'), 'GET');
-$req1->setUserResolver(fn() => $user);
+$req1->setUserResolver(fn () => $user);
 $res1 = $app->handle($req1);
 
 assertTest('GET /leveranciers status 200', $res1->getStatusCode() === 200);
 $content1 = $res1->getContent();
 assertTest('Overzicht leverancier bevat tabelkopjes en titel', str_contains($content1, 'Overzicht leverancier') && str_contains($content1, 'Aantal producten'));
-assertTest('Overzicht leverancier toont Quality Street met 0 producten', str_contains($content1, 'Quality Street') && preg_match('/>\s*0\s*</', $content1));
-assertTest('Overzicht leverancier toont Basset met 1 product', str_contains($content1, 'Basset') && preg_match('/>\s*1\s*</', $content1));
+$reqPagina2 = Request::create(route('leverancier.overzicht', ['page' => 2]), 'GET');
+$reqPagina2->setUserResolver(fn () => $user);
+$pagina2 = $app->handle($reqPagina2)->getContent();
+assertTest('Pagina 2 toont Quality Street met 0 producten', str_contains($pagina2, 'Quality Street') && preg_match('/>\s*0\s*</', $pagina2));
+assertTest('Pagina 2 toont Basset met 1 product', str_contains($pagina2, 'Basset') && preg_match('/>\s*1\s*</', $pagina2));
 
 // Geleverde producten van Venco
 $req1b = Request::create(route('leverancier.geleverde-producten', 1), 'GET');
-$req1b->setUserResolver(fn() => $user);
+$req1b->setUserResolver(fn () => $user);
 $res1b = $app->handle($req1b);
 
 assertTest('GET /leveranciers/1/producten status 200', $res1b->getStatusCode() === 200);
@@ -117,7 +133,7 @@ echo "\n";
 echo "--- TEST GROEP 3: US 1 - Scenario 2 (Leverancier zonder producten - Quality Street) ---\n";
 
 $req2 = Request::create(route('leverancier.geleverde-producten', 6), 'GET');
-$req2->setUserResolver(fn() => $user);
+$req2->setUserResolver(fn () => $user);
 $res2 = $app->handle($req2);
 
 assertTest('GET /leveranciers/6/producten status 200', $res2->getStatusCode() === 200);
@@ -139,7 +155,7 @@ echo "--- TEST GROEP 4: US 2 - Scenario 1 (Levering toevoegen actief product - M
 
 // Formulier openen
 $req4a = Request::create(route('levering.formulier', [1, 1]), 'GET');
-$req4a->setUserResolver(fn() => $user);
+$req4a->setUserResolver(fn () => $user);
 $res4a = $app->handle($req4a);
 
 assertTest('GET /leveranciers/1/producten/1/levering status 200 (Formulier opent)', $res4a->getStatusCode() === 200);
@@ -165,7 +181,7 @@ $postData = [
     '_token' => csrf_token(),
 ];
 $req4b = Request::create(route('levering.opslaan', [1, 1]), 'POST', $postData);
-$req4b->setUserResolver(fn() => $user);
+$req4b->setUserResolver(fn () => $user);
 $res4b = $app->handle($req4b);
 
 assertTest('POST /leveranciers/1/producten/1/levering redirect (302)', $res4b->getStatusCode() === 302);
@@ -176,16 +192,16 @@ assertTest('Redirect verwijst naar Geleverde producten van Venco',
 $voorraadNa = DB::select('SELECT AantalAanwezig FROM Magazijn WHERE ProductId = 1')[0]->AantalAanwezig;
 $aantalLeveringenNa = DB::select('SELECT COUNT(*) as c FROM ProductPerLeverancier WHERE ProductId = 1')[0]->c;
 
-assertTest('Voorraad in Magazijn is verhoogd met 10 (van ' . $voorraadVoor . ' naar ' . $voorraadNa . ')',
-    (int)$voorraadNa === (int)$voorraadVoor + 10
+assertTest('Voorraad in Magazijn is verhoogd met 10 (van '.$voorraadVoor.' naar '.$voorraadNa.')',
+    (int) $voorraadNa === (int) $voorraadVoor + 10
 );
 assertTest('Nieuwe levering is toegevoegd aan ProductPerLeverancier',
-    (int)$aantalLeveringenNa === (int)$aantalLeveringenVoor + 1
+    (int) $aantalLeveringenNa === (int) $aantalLeveringenVoor + 1
 );
 
 // Schoon testlevering op zodat de database intact blijft
 $laatsteLevering = DB::table('ProductPerLeverancier')->where('ProductId', 1)->orderBy('Id', 'desc')->first();
-if ($laatsteLevering && (int)$laatsteLevering->Aantal === 10 && $laatsteLevering->DatumEerstVolgendeLevering === '2026-11-20') {
+if ($laatsteLevering && (int) $laatsteLevering->Aantal === 10 && $laatsteLevering->DatumEerstVolgendeLevering === '2026-11-20') {
     DB::table('ProductPerLeverancier')->where('Id', $laatsteLevering->Id)->delete();
     DB::table('Magazijn')->where('ProductId', 1)->decrement('AantalAanwezig', 10);
 }
@@ -199,7 +215,7 @@ echo "--- TEST GROEP 5: US 2 - Scenario 2 (Inactief product Winegums - Eis 1) --
 
 // 1. Formulier moet GEWOON OPENEN (niet geblokkeerd op GET)
 $req5a = Request::create(route('levering.formulier', [4, 10]), 'GET');
-$req5a->setUserResolver(fn() => $user);
+$req5a->setUserResolver(fn () => $user);
 $res5a = $app->handle($req5a);
 
 assertTest('GET /leveranciers/4/producten/10/levering status 200 (Eis 1: formulier opent gewoon!)', $res5a->getStatusCode() === 200);
@@ -225,7 +241,7 @@ $postDataWinegums = [
     '_token' => csrf_token(),
 ];
 $req5b = Request::create(route('levering.opslaan', [4, 10]), 'POST', $postDataWinegums);
-$req5b->setUserResolver(fn() => $user);
+$req5b->setUserResolver(fn () => $user);
 $res5b = $app->handle($req5b);
 
 assertTest('POST /leveranciers/4/producten/10/levering status 200 (Toont inactief pagina)', $res5b->getStatusCode() === 200);
@@ -249,7 +265,7 @@ assertTest('Voorraad van Winegums is NIET gewijzigd (blijft ongewijzigd)',
     $voorraadWinegumsNa === $voorraadWinegumsVoor
 );
 assertTest('Geen nieuwe levering toegevoegd aan ProductPerLeverancier voor Winegums',
-    (int)$leveringenWinegumsNa === (int)$leveringenWinegumsVoor
+    (int) $leveringenWinegumsNa === (int) $leveringenWinegumsVoor
 );
 
 echo "\n";
@@ -261,10 +277,10 @@ echo "--- TEST GROEP 6: Eis 2 (Mismatch product en leverancier) ---\n";
 
 try {
     $req6 = Request::create(route('levering.formulier', [1, 10]), 'GET'); // Venco levert geen Winegums
-    $req6->setUserResolver(fn() => $user);
+    $req6->setUserResolver(fn () => $user);
     $res6 = $app->handle($req6);
     $status6 = $res6->getStatusCode();
-} catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+} catch (HttpException $e) {
     $status6 = $e->getStatusCode();
 }
 
@@ -278,17 +294,17 @@ echo "\n";
 echo "--- TEST GROEP 7: Backend Opdracht 1 Verificatie ---\n";
 
 $reqOpdr1 = Request::create(route('magazijn.overzicht'), 'GET');
-$reqOpdr1->setUserResolver(fn() => $user);
+$reqOpdr1->setUserResolver(fn () => $user);
 $resOpdr1 = $app->handle($reqOpdr1);
 assertTest('Overzicht Magazijn Jamin (/magazijn) status 200', $resOpdr1->getStatusCode() === 200);
 
 $reqOpdr1b = Request::create(route('magazijn.levering-info', 1), 'GET');
-$reqOpdr1b->setUserResolver(fn() => $user);
+$reqOpdr1b->setUserResolver(fn () => $user);
 $resOpdr1b = $app->handle($reqOpdr1b);
 assertTest('Levering Info Mintnopjes (/magazijn/levering/1) status 200', $resOpdr1b->getStatusCode() === 200);
 
 $reqOpdr1c = Request::create(route('magazijn.allergenen-info', 13), 'GET');
-$reqOpdr1c->setUserResolver(fn() => $user);
+$reqOpdr1c->setUserResolver(fn () => $user);
 $resOpdr1c = $app->handle($reqOpdr1c);
 assertTest('Allergenen Info Zoute Ruitjes (/magazijn/allergenen/13) status 200', $resOpdr1c->getStatusCode() === 200);
 
