@@ -5,6 +5,7 @@ Webapplicatie ontwikkeld volgens het **MVC-framework (Laravel)**, **OOP** en **P
 ## Backend Opdracht 3 – Wijzigen leverancier
 
 Open **Wijzigen Leveranciers** op het managerdashboard. Elk overzicht toont maximaal vier records per pagina.
+Open **Wijzigen Leveranciers** op het managerdashboard om leveranciers en contactgegevens te wijzigen. Het overzicht toont maximaal vier leveranciers per pagina.
 
 - [Installatie, testomgeving en storingssimulatie](docs/Opdracht-3.md)
 - [Klasse-diagram](docs/Klasse-diagram.md) en [database-export](docs/Create-script-Jamin.sql)
