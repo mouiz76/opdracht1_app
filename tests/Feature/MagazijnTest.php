@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use App\Models\Product;
 
 test('authenticated user can view magazijn overview', function () {
     $user = User::factory()->create();
@@ -9,7 +8,11 @@ test('authenticated user can view magazijn overview', function () {
     $response = $this->actingAs($user)->get(route('magazijn.overzicht'));
 
     $response->assertStatus(200);
-    $response->assertSee('Overzicht Magazijn Jamin');
+    $response->assertSee('Overzicht Magazijn Jamin')->assertSee('Volgende')
+        ->assertViewHas('magazijnItems', fn ($pagina) => $pagina->count() === 4 && $pagina->total() === 13);
+
+    $this->get(route('magazijn.overzicht', ['page' => 2]))->assertOk()->assertSee('Vorige')
+        ->assertViewHas('magazijnItems', fn ($pagina) => $pagina->count() === 4 && $pagina->currentPage() === 2);
 });
 
 test('authenticated user can view levering info for product with stock', function () {
@@ -41,7 +44,9 @@ test('authenticated user can view allergenen info for product with allergenen', 
 
     $response->assertStatus(200);
     $response->assertSee('Overzicht Allergenen - Zoute Ruitjes');
-    $response->assertSee('Gluten');
+    $response->assertSee('Gluten')->assertViewHas('allergenen', fn ($pagina) => $pagina->perPage() === 4);
+
+    $this->get(route('magazijn.allergenen-info', [13, 'page' => 2]))->assertOk()->assertViewHas('geenAllergenen', false);
 });
 
 test('authenticated user sees no allergenen message for cola flesjes', function () {
