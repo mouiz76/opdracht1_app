@@ -52,7 +52,7 @@
                                         </td>
                                     </tr>
                                 </tbody>
-                            </table>
+                        </table>
                         </div>
 
                         {{-- Na 3 seconden terugsturen naar Overzicht leverancier --}}
@@ -130,7 +130,7 @@
                                                 @endif
                                             </td>
                                             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 border border-gray-300">
-                                                {{ \Carbon\Carbon::parse($product->LaatsteLeverbatum)->format('d-m-Y') }}
+                                                {{ \Carbon\Carbon::parse($product->LaatsteLeverdatum)->format('d-m-Y') }}
                                             </td>
                                             <td class="px-4 py-3 whitespace-nowrap text-sm text-center border border-gray-300">
                                                 {{-- Plus-icoon: klik om nieuwe levering toe te voegen --}}
@@ -146,6 +146,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            <x-paginering :pagina="$producten" />
                         </div>
                     @endif
 

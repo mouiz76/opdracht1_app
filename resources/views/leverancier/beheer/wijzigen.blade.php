@@ -3,7 +3,7 @@
         <h1 class="text-xl font-semibold">Wijzig Leveranciergegevens</h1>
     </x-slot>
 
-    @php($routeParameters = ['leverancierId' => $leverancier->Id, 'page' => request()->integer('page', 1)])
+    @php($routeParameters = ['leverancierId' => $leverancierId, 'page' => request()->integer('page', 1)])
     @php($detailsUrl = route('leverancier.beheer.show', $routeParameters))
     <div class="mx-auto max-w-2xl px-4 py-10">
         <div class="rounded-lg bg-white p-6 shadow-sm">
