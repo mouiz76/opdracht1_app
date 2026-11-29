@@ -1,20 +1,13 @@
+-- Historische export van opdracht 1. Importeer uitsluitend in een leeg schema.
 -- =============================================
 -- Jamin Magazijn tabellen export
 -- =============================================
 
-SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS ProductPerAllergeen;
-DROP TABLE IF EXISTS ProductPerLeverancier;
-DROP TABLE IF EXISTS Magazijn;
-DROP TABLE IF EXISTS Leverancier;
-DROP TABLE IF EXISTS Product;
-DROP TABLE IF EXISTS Allergeen;
-SET FOREIGN_KEY_CHECKS=1;
 
 
 -- Step: 01
 -- Goal: Create stamtabel Product
-CREATE TABLE IF NOT EXISTS Product
+CREATE TABLE Product
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,Naam                VARCHAR(50)                     NOT NULL
@@ -46,7 +39,7 @@ VALUES
 
 -- Step: 02
 -- Goal: Create stamtabel Leverancier
-CREATE TABLE IF NOT EXISTS Leverancier
+CREATE TABLE Leverancier
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,Naam                VARCHAR(50)                     NOT NULL
@@ -72,7 +65,7 @@ VALUES
 
 -- Step: 03
 -- Goal: Create stamtabel Allergeen
-CREATE TABLE IF NOT EXISTS Allergeen
+CREATE TABLE Allergeen
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,Naam                VARCHAR(30)                     NOT NULL
@@ -96,7 +89,7 @@ VALUES
 
 -- Step: 04
 -- Goal: Create koppeltabel Magazijn
-CREATE TABLE IF NOT EXISTS Magazijn
+CREATE TABLE Magazijn
 (
     Id                          TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,ProductId                   TINYINT         UNSIGNED        NOT NULL
@@ -130,7 +123,7 @@ VALUES
 
 -- Step: 05
 -- Goal: Create koppeltabel ProductPerAllergeen
-CREATE TABLE IF NOT EXISTS ProductPerAllergeen
+CREATE TABLE ProductPerAllergeen
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,ProductId           TINYINT         UNSIGNED        NOT NULL
@@ -163,7 +156,7 @@ VALUES
 
 -- Step: 06
 -- Goal: Create koppeltabel ProductPerLeverancier
-CREATE TABLE IF NOT EXISTS ProductPerLeverancier
+CREATE TABLE ProductPerLeverancier
 (
     Id                          TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,LeverancierId               TINYINT         UNSIGNED        NOT NULL

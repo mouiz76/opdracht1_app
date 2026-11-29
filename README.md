@@ -4,6 +4,7 @@ Webapplicatie ontwikkeld volgens het **MVC-framework (Laravel)**, **OOP** en **P
 
 ## Backend Opdracht 3 – Wijzigen leverancier
 
+Open **Wijzigen Leveranciers** op het managerdashboard. Elk overzicht toont maximaal vier records per pagina.
 Open **Wijzigen Leveranciers** op het managerdashboard om leveranciers en contactgegevens te wijzigen. Het overzicht toont maximaal vier leveranciers per pagina.
 
 - [Installatie, testomgeving en storingssimulatie](docs/Opdracht-3.md)
@@ -37,13 +38,14 @@ Het project maakt gebruik van **1 centrale database** met 6 specificatietabellen
 4. `Magazijn` (Koppeltabel/voorraadtabel)
 5. `ProductPerAllergeen` (Koppeltabel product - allergeen)
 6. `ProductPerLeverancier` (Koppeltabel product - leverancier)
+7. `Contact` (Adresgegevens van leveranciers)
 
 Alle tabellen bevatten de verplichte systeemvelden: `IsActief` (BIT), `Opmerking` (VARCHAR(250)), `DatumAangemaakt` (DateTime(6)) en `DatumGewijzigd` (DateTime(6)).
 
 ---
 
 ## Project Mappen & Inlevering
-- `db/` - Bevat de SQL export `db_jamin.sql`
+- `db/` bevat de migratiebronnen en [alle procedures als apart SQL-bestand](db/alle-procedures.sql).
 - `docs/` - Bevat de documentatie `Database_Specificatie_Tabel.md`
 - `vids/` - Bevat de video-demonstratie (max 60 sec) van de browser scenario's en phpMyAdmin
 
@@ -52,6 +54,6 @@ Alle tabellen bevatten de verplichte systeemvelden: `IsActief` (BIT), `Opmerking
 ## Installatie & Uitvoeren
 1. Kloon de repository
 2. Installeer dependencies: `composer install` & `npm install`
-3. Configureer `.env` voor MySQL/MariaDB database
+3. Configureer `.env` voor MySQL.
 4. Voer migraties uit: `php artisan migrate`
 5. Start de dev-server: `php artisan serve`
