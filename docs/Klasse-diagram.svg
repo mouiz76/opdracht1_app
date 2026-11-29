@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 932 573" role="img" aria-labelledby="titel">
+  <title id="titel">Klasse-diagram voor het wijzigen van leveranciers</title>
+  <defs>
+    <marker id="relatie" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9" fill="none" stroke="#475569"/></marker>
+    <marker id="overerving" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0 0l10 5.5L0 11Z" fill="white" stroke="#475569"/></marker>
+  </defs>
+  <rect width="932" height="573" fill="#f8fafc"/>
+  <g fill="none" stroke="#475569" stroke-width="1.5">
+    <path d="M472 111H547" marker-end="url(#relatie)"/>
+    <path d="M121 248V302 M630 178V261 M818 178V261" stroke-dasharray="5 4" marker-end="url(#relatie)"/>
+    <path d="M127 441V496 M426 248V496" marker-end="url(#overerving)"/>
+  </g>
+  <g font-family="Segoe UI, sans-serif" font-size="12" fill="#475569">
+    <text x="486" y="101">gebruikt</text>
+    <text x="130" y="279">valideert</text>
+    <text x="643" y="222">maakt</text>
+    <text x="720" y="222">procedures via</text>
+  </g>
+  <g transform="translate(42 40)">
+    <rect width="430" height="208" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="430" height="38" rx="6" fill="#dbeafe"/>
+    <text x="215" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">LeverancierBeheerController</text>
+    <text x="13" y="58" font-family="Consolas, monospace" font-size="12" fill="#0f172a">− LeverancierBeheer leveranciers</text>
+    <text x="13" y="80" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ __construct(LeverancierBeheer)</text>
+    <text x="13" y="102" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ index(Request): View</text>
+    <text x="13" y="124" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ show(int): View</text>
+    <text x="13" y="146" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ edit(int): View</text>
+    <text x="13" y="168" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ update(UpdateLeverancierRequest, int): RedirectResponse</text>
+    <text x="13" y="190" font-family="Consolas, monospace" font-size="12" fill="#0f172a">− formulierView(string, int): View</text>
+  </g>
+  <g transform="translate(548 40)">
+    <rect width="342" height="138" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="342" height="38" rx="6" fill="#dbeafe"/>
+    <text x="171" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">LeverancierBeheer</text>
+    <text x="13" y="58" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ int PER_PAGINA = 4</text>
+    <text x="13" y="80" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ pagina(int): LengthAwarePaginator</text>
+    <text x="13" y="102" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ details(int): ?object</text>
+    <text x="13" y="124" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ wijzig(int, array, bool): void</text>
+  </g>
+  <g transform="translate(42 303)">
+    <rect width="360" height="138" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="360" height="38" rx="6" fill="#dbeafe"/>
+    <text x="180" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">UpdateLeverancierRequest</text>
+    <text x="13" y="58" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ array VELDEN</text>
+    <text x="13" y="80" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ rules(): array</text>
+    <text x="13" y="102" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ attributes(): array</text>
+    <text x="13" y="124" font-family="Consolas, monospace" font-size="12" fill="#0f172a">+ messages(): array</text>
+  </g>
+  <g transform="translate(548 262)">
+    <rect width="165" height="43" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="165" height="38" rx="6" fill="#dbeafe"/>
+    <text x="82.5" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">LengthAwarePaginator</text>
+
+  </g>
+  <g transform="translate(746 262)">
+    <rect width="144" height="43" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="144" height="38" rx="6" fill="#dbeafe"/>
+    <text x="72" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">PDO</text>
+
+  </g>
+  <g transform="translate(42 497)">
+    <rect width="170" height="43" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="170" height="38" rx="6" fill="#dbeafe"/>
+    <text x="85" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">FormRequest</text>
+
+  </g>
+  <g transform="translate(290 497)">
+    <rect width="160" height="43" rx="6" fill="white" stroke="#94a3b8"/>
+    <rect width="160" height="38" rx="6" fill="#dbeafe"/>
+    <text x="80" y="24" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="600" font-size="15" fill="#0f172a">Controller</text>
+
+  </g>
+</svg>

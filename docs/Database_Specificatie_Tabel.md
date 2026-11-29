@@ -2,7 +2,7 @@
 
 ## Overzicht van Database Tabellen
 
-Het systeem maakt gebruik van **1 database** waarin alle 6 specificatietabellen en hun onderlinge relaties zijn gedefinieerd.
+Het MySQL-schema bevat zeven Jamin-tabellen met zes foreign keys.
 
 ---
 
@@ -29,8 +29,9 @@ Stamtabel voor de leveranciers.
 | `Id` | `TINYINT UNSIGNED` | NOT NULL | **PK** (Auto Increment) | Uniek ID van de leverancier |
 | `Naam` | `VARCHAR(50)` | NOT NULL | - | Bedrijfsnaam leverancier |
 | `ContactPersoon` | `VARCHAR(50)` | NOT NULL | - | Naam contactpersoon leverancier |
-| `LeverancierNummer` | `VARCHAR(15)` | NOT NULL | - | Uniek registratienummer leverancier |
+| `LeverancierNummer` | `VARCHAR(15)` | NOT NULL | - | Registratienummer leverancier |
 | `Mobiel` | `VARCHAR(12)` | NOT NULL | - | Telefoonnummer van de leverancier |
+| `ContactId` | `INT UNSIGNED` | NULL | **FK**, **UNIQUE** → `Contact(Id)` | Adresrecord dat aan maximaal één leverancier gekoppeld is |
 | `IsActief` | `BIT` | NOT NULL (Default: 1) | - | Status van het record (systeemveld) |
 | `Opmerking` | `VARCHAR(250)` | NULL | - | Eventuele opmerking (systeemveld) |
 | `DatumAangemaakt` | `DateTime(6)` | NOT NULL | - | Aanmaakdatum (systeemveld) |
@@ -99,3 +100,20 @@ Koppeltabel tussen `Leverancier` en `Product` voor het vastleggen van leveringen
 | `Opmerking` | `VARCHAR(250)` | NULL | - | Eventuele opmerking (systeemveld) |
 | `DatumAangemaakt` | `DateTime(6)` | NOT NULL | - | Aanmaakdatum (systeemveld) |
 | `DatumGewijzigd` | `DateTime(6)` | NOT NULL | - | Laatste wijzigingsdatum (systeemveld) |
+
+De twee leveringen van De Bron met bron-ID 14 hebben in de database ID 14 en 15.
+De volledige leveringshistorie telt 17 unieke records.
+
+### 7. Tabel `Contact`
+
+| Veldnaam | Datatype | Nullable | Primary/Foreign Key | Omschrijving |
+|---|---|---|---|---|
+| `Id` | `INT UNSIGNED` | NOT NULL | **PK** (Auto Increment) | Uniek ID van het adres |
+| `Straat` | `VARCHAR(50)` | NOT NULL | - | Straatnaam |
+| `Huisnummer` | `INT UNSIGNED` | NOT NULL | - | Huisnummer |
+| `Postcode` | `VARCHAR(10)` | NOT NULL | - | Postcode |
+| `Stad` | `VARCHAR(50)` | NOT NULL | - | Stad |
+| `IsActief` | `BIT(1)` | NOT NULL | - | Standaard actief |
+| `Opmerking` | `VARCHAR(250)` | NULL | - | Eventuele opmerking |
+| `DatumAangemaakt` | `DATETIME(6)` | NOT NULL | - | Standaard `CURRENT_TIMESTAMP(6)` |
+| `DatumGewijzigd` | `DATETIME(6)` | NOT NULL | - | Standaard `CURRENT_TIMESTAMP(6)` |
