@@ -59,6 +59,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <x-paginering :pagina="$leveranciers" />
                     </div>
 
                 </div>

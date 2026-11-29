@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Magazijn;
 use App\Models\Product;
-use App\Models\ProductPerLeverancier;
 use App\Models\ProductPerAllergeen;
-use Illuminate\Http\Request;
+use App\Models\ProductPerLeverancier;
+use Illuminate\Contracts\View\View;
 
 class MagazijnController extends Controller
 {
@@ -14,13 +14,13 @@ class MagazijnController extends Controller
      * Toon het overzicht van alle producten in het magazijn.
      * Producten zijn gesorteerd op Barcode oplopend.
      */
-    public function index()
+    public function index(): View
     {
         $magazijnItems = Magazijn::with('product')
             ->join('Product', 'Magazijn.ProductId', '=', 'Product.Id')
             ->orderBy('Product.Barcode', 'asc')
             ->select('Magazijn.*')
-            ->get();
+            ->paginate(4)->withQueryString();
 
         return view('magazijn.overzicht', compact('magazijnItems'));
     }
@@ -29,33 +29,32 @@ class MagazijnController extends Controller
      * Toon de leveringsinformatie van een product.
      * User Story 01 - Scenario 01 & 02
      */
-    public function leveringInfo($productId)
+    public function leveringInfo(int $productId): View
     {
         $product = Product::findOrFail($productId);
 
         // Haal het magazijn-record op voor dit product
         $magazijn = Magazijn::where('ProductId', $productId)->first();
 
-        // Haal alle leveringen op voor dit product, gesorteerd op DatumLevering oplopend
-        $leveringen = ProductPerLeverancier::with('leverancier')
+        $leveringenQuery = ProductPerLeverancier::with('leverancier')
             ->where('ProductId', $productId)
             ->orderBy('DatumLevering', 'asc')
-            ->get();
+            ->orderBy('Id');
+        $leveringen = (clone $leveringenQuery)->paginate(4)->withQueryString();
 
         // Haal de leverancier informatie op (eerste leverancier die dit product levert)
-        $leverancierInfo = null;
-        if ($leveringen->isNotEmpty()) {
-            $leverancierInfo = $leveringen->first()->leverancier;
-        }
+        $leverancierInfo = $leveringen->onFirstPage()
+            ? $leveringen->first()?->leverancier
+            : (clone $leveringenQuery)->first()?->leverancier;
 
         // Scenario 02: Controleer of het product op voorraad is (AantalAanwezig is NULL)
         $geenVoorraad = ($magazijn && $magazijn->AantalAanwezig === null);
 
         // Haal de verwachte eerstvolgende levering op voor het bericht
         $verwachteLevering = null;
-        if ($geenVoorraad && $leveringen->isNotEmpty()) {
-            $laatsteLevering = $leveringen->last();
-            $verwachteLevering = $laatsteLevering->DatumEerstVolgendeLevering;
+        if ($geenVoorraad) {
+            $verwachteLevering = $leveringenQuery->reorder('DatumLevering', 'desc')
+                ->orderByDesc('Id')->value('DatumEerstVolgendeLevering');
         }
 
         return view('magazijn.levering-info', compact(
@@ -71,7 +70,7 @@ class MagazijnController extends Controller
      * Toon de allergeneninformatie van een product.
      * User Story 02 - Scenario 01 & 02
      */
-    public function allergenenInfo($productId)
+    public function allergenenInfo(int $productId): View
     {
         $product = Product::findOrFail($productId);
 
@@ -80,11 +79,12 @@ class MagazijnController extends Controller
             ->where('ProductId', $productId)
             ->join('Allergeen', 'ProductPerAllergeen.AllergeenId', '=', 'Allergeen.Id')
             ->orderBy('Allergeen.Naam', 'asc')
+            ->orderBy('ProductPerAllergeen.Id')
             ->select('ProductPerAllergeen.*')
-            ->get();
+            ->paginate(4)->withQueryString();
 
         // Scenario 02: Controleer of er geen allergenen zijn
-        $geenAllergenen = $allergenen->isEmpty();
+        $geenAllergenen = $allergenen->total() === 0;
 
         return view('magazijn.allergenen-info', compact(
             'product',
