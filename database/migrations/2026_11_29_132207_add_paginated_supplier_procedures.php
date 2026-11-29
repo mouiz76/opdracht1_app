@@ -14,8 +14,6 @@ return new class extends Migration
             return;
         }
 
-        $this->down();
-
         $script = file_get_contents(base_path('db/leveranciers-paginering.sql'));
         $script = preg_replace('/^DELIMITER .*$/m', '', $script);
 

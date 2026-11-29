@@ -1,6 +1,6 @@
 DELIMITER $$
 
-CREATE PROCEDURE sp_GetLeveranciersOverzichtPagina(IN p_Offset INT UNSIGNED)
+CREATE PROCEDURE IF NOT EXISTS sp_GetLeveranciersOverzichtPagina(IN p_Offset INT UNSIGNED)
 BEGIN
     SELECT l.Id, l.Naam, l.ContactPersoon, l.LeverancierNummer, l.Mobiel,
            COUNT(DISTINCT ppl.ProductId) AS AantalProducten
@@ -13,7 +13,7 @@ BEGIN
     SELECT COUNT(*) AS Totaal FROM Leverancier;
 END$$
 
-CREATE PROCEDURE sp_GetGeleverdeProductenPagina(IN p_LeverancierId TINYINT UNSIGNED, IN p_Offset INT UNSIGNED)
+CREATE PROCEDURE IF NOT EXISTS sp_GetGeleverdeProductenPagina(IN p_LeverancierId TINYINT UNSIGNED, IN p_Offset INT UNSIGNED)
 BEGIN
     SELECT p.Id AS ProductId, p.Naam AS ProductNaam, p.Barcode, p.IsActief,
            m.VerpakkingsEenheidInKg, m.AantalAanwezig,
