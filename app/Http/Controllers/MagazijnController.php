@@ -29,7 +29,7 @@ class MagazijnController extends Controller
      * Toon de leveringsinformatie van een product.
      * User Story 01 - Scenario 01 & 02
      */
-    public function leveringInfo(int $productId): View
+    public function leveringInfo(string $productId): View
     {
         $product = Product::findOrFail($productId);
 
@@ -70,7 +70,7 @@ class MagazijnController extends Controller
      * Toon de allergeneninformatie van een product.
      * User Story 02 - Scenario 01 & 02
      */
-    public function allergenenInfo(int $productId): View
+    public function allergenenInfo(string $productId): View
     {
         $product = Product::findOrFail($productId);
 

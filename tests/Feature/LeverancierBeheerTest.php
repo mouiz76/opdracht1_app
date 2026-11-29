@@ -177,3 +177,28 @@ test('een actieve levering verhoogt de voorraad en voegt een leveringsrecord toe
         $magazijn->update(['AantalAanwezig' => $voorraad['AantalAanwezig'], 'DatumGewijzigd' => $voorraad['DatumGewijzigd']]);
     }
 });
+
+test('geleverde producten tonen vier verschillende producten en een tweede pagina', function () {
+    gebruikLeveranciersTestdatabase();
+    $this->actingAs(User::factory()->make());
+
+    DB::beginTransaction();
+    try {
+        $voorbeeld = (array) DB::table('ProductPerLeverancier')->find(1);
+        DB::table('ProductPerLeverancier')->insert([
+            array_replace($voorbeeld, ['Id' => 201, 'ProductId' => 4]),
+            array_replace($voorbeeld, ['Id' => 202, 'ProductId' => 5]),
+        ]);
+
+        $eerstePagina = $this->get(route('leverancier.geleverde-producten', 1))->assertOk()
+            ->assertSee('Volgende')->viewData('producten');
+        $tweedePagina = $this->get($eerstePagina->nextPageUrl())->assertOk()->assertSee('Vorige')->viewData('producten');
+
+        expect($eerstePagina->count())->toBe(4)
+            ->and($eerstePagina->total())->toBe(5)
+            ->and($tweedePagina->count())->toBe(1)
+            ->and($tweedePagina->previousPageUrl())->toBe(route('leverancier.geleverde-producten', [1, 'page' => 1]));
+    } finally {
+        DB::rollBack();
+    }
+});

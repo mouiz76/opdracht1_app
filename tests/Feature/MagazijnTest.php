@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 test('authenticated user can view magazijn overview', function () {
     $user = User::factory()->create();
@@ -57,4 +58,25 @@ test('authenticated user sees no allergenen message for cola flesjes', function 
 
     $response->assertStatus(200);
     $response->assertSee('In dit product zitten geen stoffen die een allergische reactie kunnen veroorzaken');
+});
+
+test('leveringen en allergenen hebben werkende pagina links bij meer dan vier records', function () {
+    $this->actingAs(User::factory()->make());
+
+    foreach ([
+        ['ProductPerLeverancier', 'magazijn.levering-info', 'leveringen', 1],
+        ['ProductPerAllergeen', 'magazijn.allergenen-info', 'allergenen', 13],
+    ] as [$tabel, $route, $viewVariabele, $productId]) {
+        $records = DB::table($tabel)->where('ProductId', $productId);
+        $extraRecord = (array) $records->first();
+        unset($extraRecord['Id']);
+        DB::table($tabel)->insert(array_fill(0, 5 - $records->count(), $extraRecord));
+
+        $eerstePagina = $this->get(route($route, $productId))->assertOk()->assertSee('Volgende')->viewData($viewVariabele);
+        $tweedePagina = $this->get($eerstePagina->nextPageUrl())->assertOk()->assertSee('Vorige')->viewData($viewVariabele);
+
+        expect($eerstePagina->count())->toBe(4)
+            ->and($tweedePagina->count())->toBe(1)
+            ->and($tweedePagina->previousPageUrl())->toBe(route($route, [$productId, 'page' => 1]));
+    }
 });

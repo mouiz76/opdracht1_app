@@ -22,7 +22,7 @@ class LeverancierController extends Controller
         return view('leverancier.overzicht', compact('leveranciers'));
     }
 
-    public function geleverdeProducten(Request $request, int $leverancierId): View
+    public function geleverdeProducten(Request $request, string $leverancierId): View
     {
         $leverancier = DB::selectOne(
             'SELECT Id, Naam, ContactPersoon, LeverancierNummer, Mobiel FROM Leverancier WHERE Id = ?',
