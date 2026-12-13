@@ -2,6 +2,12 @@
 
 Webapplicatie ontwikkeld volgens het **MVC-framework (Laravel)**, **OOP** en **PDO** voor Jamin Magazijn beheer.
 
+## Backend Opdracht 4 – Overzicht Allergenen
+
+Open als manager **Overzicht Allergenen** op de homepage om producten op allergeen te filteren en de leverancier te bekijken.
+
+- [Installatie, scenario's en alle producten](docs/Opdracht-4.md)
+
 ## Backend Opdracht 3 – Wijzigen leverancier
 
 Open **Wijzigen Leveranciers** op het managerdashboard om leveranciers en contactgegevens te wijzigen. Elk overzicht toont maximaal vier records per pagina.
