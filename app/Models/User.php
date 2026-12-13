@@ -41,7 +41,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Bepaal of de gebruiker leveranciers mag wijzigen (user story 01: rol manager).
+     * Bepaal of de gebruiker manager is en dus leveranciers mag wijzigen en het allergenenoverzicht mag zien.
      */
     public function isManager(): bool
     {

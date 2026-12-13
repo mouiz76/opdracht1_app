@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllergeenController;
 use App\Http\Controllers\LeverancierBeheerController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\LeveringController;
@@ -34,6 +35,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/{leverancierId}', [LeverancierBeheerController::class, 'show'])->whereNumber('leverancierId')->name('show');
         Route::get('/{leverancierId}/wijzig', [LeverancierBeheerController::class, 'edit'])->whereNumber('leverancierId')->name('edit');
         Route::patch('/{leverancierId}', [LeverancierBeheerController::class, 'update'])->whereNumber('leverancierId')->name('update');
+    });
+
+    // Allergenen routes (Opdracht 4 - Userstory 1)
+    Route::prefix('allergenen')->name('allergeen.')->middleware('can:bekijk-allergenen')->group(function () {
+        Route::get('/', [AllergeenController::class, 'overzicht'])->name('overzicht');
+        Route::get('/product/{productId}/leverancier', [AllergeenController::class, 'leverancier'])->where('productId', '[0-9]{1,9}')->name('leverancier');
     });
 
     // Levering routes (Opdracht 2 - Userstory 2)
