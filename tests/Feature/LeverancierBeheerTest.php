@@ -11,7 +11,7 @@ afterEach(function () {
 
 function gebruikLeveranciersTestdatabase(): void
 {
-    $database = getenv('JAMIN_MYSQL_TEST_DATABASE');
+    $database = env('JAMIN_MYSQL_TEST_DATABASE');
     if (! is_string($database) || ! preg_match('/^jamin_[a-z0-9_]+_test$/D', $database)) {
         test()->markTestSkipped('Stel JAMIN_MYSQL_TEST_DATABASE in op een gemigreerde MySQL-testdatabase.');
     }
@@ -33,6 +33,16 @@ test('beheer is afgeschermd en manager ziet de link op het dashboard', function 
         ->get(route('dashboard'))->assertOk()->assertSee('Wijzigen Leveranciers');
 });
 
+test('de rol manager wordt herkend ongeacht hoofdletters of spaties', function (string $rol) {
+    $this->actingAs(User::factory()->make(['role' => $rol]))
+        ->get(route('dashboard'))->assertOk()->assertSee('Wijzigen Leveranciers');
+})->with(['Manager', 'MANAGER', ' manager ']);
+
+test('een klant en een magazijnmedewerker zien de link wijzigen leveranciers niet', function (string $rol) {
+    $this->actingAs(User::factory()->make(['role' => $rol]))
+        ->get(route('dashboard'))->assertOk()->assertDontSee('Wijzigen Leveranciers');
+})->with(['klant', 'magazijnmedewerker']);
+
 test('mysql levert vier leveranciers op de eerste pagina en twee op de tweede', function () {
     gebruikLeveranciersTestdatabase();
     $this->actingAs(User::factory()->make(['role' => 'manager']));
@@ -47,7 +57,6 @@ test('mysql levert vier leveranciers op de eerste pagina en twee op de tweede', 
 
 test('astra sweets slaat mobiel en straat op en toont de succesmelding', function () {
     gebruikLeveranciersTestdatabase();
-    config(['app.simuleer_leveranciersstoring' => true]);
     $this->actingAs(User::factory()->make(['role' => 'manager']));
 
     $voor = leveranciersFormulier(2);
@@ -70,7 +79,6 @@ test('astra sweets slaat mobiel en straat op en toont de succesmelding', functio
 test('de bron toont de foutmelding en mysql draait beide tabelwijzigingen terug', function (string $omgeving) {
     gebruikLeveranciersTestdatabase();
     app()->instance('env', $omgeving);
-    config(['app.simuleer_leveranciersstoring' => true]);
     $this->actingAs(User::factory()->make(['role' => 'manager']));
 
     $voor = leveranciersFormulier(5);
@@ -82,7 +90,7 @@ test('de bron toont de foutmelding en mysql draait beide tabelwijzigingen terug'
 
     expect(leveranciersFormulier(5))->toBe($voor);
     $this->get(route('leverancier.beheer.show', 5))->assertOk()->assertSee($voor['Mobiel']);
-})->with(['testing', 'local']);
+})->with(['testing', 'local', 'production']);
 
 test('ongeldige invoer wordt geweigerd voordat mysql gegevens opslaat', function () {
     gebruikLeveranciersTestdatabase();
@@ -123,26 +131,27 @@ test('een ontbrekende leverancier geeft een 404 bij lezen en geldig wijzigen', f
     $this->patch(route('leverancier.beheer.update', 255), leveranciersFormulier(2))->assertNotFound();
 });
 
-test('de ingestelde simulatie wordt in productie overgeslagen', function () {
+test('de storing bij de bron werkt zonder extra instelling en andere leveranciers blijven werken', function () {
     gebruikLeveranciersTestdatabase();
-    app()->instance('env', 'production');
-    config(['app.simuleer_leveranciersstoring' => true]);
     $this->actingAs(User::factory()->make(['role' => 'manager']));
-    $voor = leveranciersFormulier(5);
+    $deBron = leveranciersFormulier(5);
+    $venco = leveranciersFormulier(1);
 
     try {
-        $this->withSession(['_token' => 'test-token'])->followingRedirects()->patch(route('leverancier.beheer.update', 5), array_replace($voor, [
-            '_token' => 'test-token', 'Mobiel' => '06-39398825',
-        ]))->assertOk()->assertSee('De wijzigingen zijn doorgevoerd');
-        $this->assertDatabaseHas('Leverancier', ['Id' => 5, 'Mobiel' => '06-39398825'], 'mysql');
+        $this->followingRedirects()->patch(route('leverancier.beheer.update', 5), array_replace($deBron, ['Mobiel' => '06-39398825']))
+            ->assertOk()->assertSee('Door een technische storing is het niet mogelijk de wijziging door te voeren');
+        expect(leveranciersFormulier(5))->toBe($deBron);
+
+        $this->followingRedirects()->patch(route('leverancier.beheer.update', 1), array_replace($venco, ['Mobiel' => '06-11111111']))
+            ->assertOk()->assertSee('De wijzigingen zijn doorgevoerd');
+        $this->assertDatabaseHas('Leverancier', ['Id' => 1, 'Mobiel' => '06-11111111'], 'mysql');
     } finally {
-        app(LeverancierBeheer::class)->wijzig(5, $voor, false);
+        app(LeverancierBeheer::class)->wijzig(1, $venco, false);
     }
 });
 
 test('een databasefout tijdens opslaan draait ook de eerdere contactwijziging terug', function () {
     gebruikLeveranciersTestdatabase();
-    config(['app.simuleer_leveranciersstoring' => false]);
     $this->actingAs(User::factory()->make(['role' => 'manager']));
     $voor = leveranciersFormulier(2);
     DB::unprepared("CREATE TRIGGER test_weiger_leveranciersupdate BEFORE UPDATE ON Leverancier

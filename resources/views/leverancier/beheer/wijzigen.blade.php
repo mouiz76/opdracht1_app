@@ -31,9 +31,9 @@
                     @endforeach
                     <div class="flex items-center justify-between gap-4 pt-3">
                         <x-primary-button>Sla op</x-primary-button>
-                        <div class="flex gap-4 font-semibold text-indigo-700">
-                            <a href="{{ $detailsUrl }}">Terug</a>
-                            <a href="{{ route('dashboard') }}">Home</a>
+                        <div class="flex gap-3">
+                            <a class="rounded-md border border-gray-400 bg-white px-4 py-2 font-semibold text-gray-800 hover:bg-gray-50" href="{{ $detailsUrl }}">Terug</a>
+                            <a class="rounded-md border border-gray-400 bg-white px-4 py-2 font-semibold text-gray-800 hover:bg-gray-50" href="{{ route('dashboard') }}">Home</a>
                         </div>
                     </div>
                 </form>

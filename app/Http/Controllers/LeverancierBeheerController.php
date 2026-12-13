@@ -42,12 +42,11 @@ class LeverancierBeheerController extends Controller
             $leverancier = $this->leveranciers->details($leverancierId);
             abort_if($leverancier === null, 404);
 
-            $simuleerStoring = app()->environment('local', 'testing')
-                && config('app.simuleer_leveranciersstoring')
-                && $leverancier->Naam === 'De Bron'
-                && $gegevens['Mobiel'] === '06-39398825';
-
-            $this->leveranciers->wijzig($leverancierId, $gegevens, $simuleerStoring);
+            $this->leveranciers->wijzig(
+                $leverancierId,
+                $gegevens,
+                $this->leveranciers->heeftTechnischeStoring($leverancier->Naam),
+            );
             $melding = 'De wijzigingen zijn doorgevoerd';
             $gelukt = true;
         } catch (QueryException $exception) {

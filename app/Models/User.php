@@ -18,6 +18,17 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Rollen die bij registratie gekozen kunnen worden.
+     *
+     * @var array<string, string>
+     */
+    public const ROLLEN = [
+        'manager' => 'Manager',
+        'magazijnmedewerker' => 'Magazijnmedewerker',
+        'klant' => 'Klant',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
@@ -29,6 +40,13 @@ class User extends Authenticatable
         'role',
     ];
 
+    /**
+     * Bepaal of de gebruiker leveranciers mag wijzigen (user story 01: rol manager).
+     */
+    public function isManager(): bool
+    {
+        return in_array(strtolower(trim((string) $this->role)), ['manager', 'admin'], true);
+    }
 
     /**
      * Get the attributes that should be cast.

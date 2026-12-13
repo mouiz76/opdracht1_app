@@ -39,15 +39,16 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <!-- Rolename -->
+        <!-- Rol -->
         <div class="mt-4">
-            <x-input-label for="rolename" :value="__('Rolename')" />
+            <x-input-label for="rolename" :value="__('Rol')" />
 
-            <x-text-input id="rolename" class="block mt-1 w-full"
-                          type="text"
-                          name="rolename"
-                          :value="old('rolename')"
-                          required autocomplete="rolename" />
+            <select id="rolename" name="rolename" required
+                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                @foreach (\App\Models\User::ROLLEN as $rol => $label)
+                    <option value="{{ $rol }}" @selected(old('rolename', 'manager') === $rol)>{{ $label }}</option>
+                @endforeach
+            </select>
 
             <x-input-error :messages="$errors->get('rolename')" class="mt-2" />
         </div>
