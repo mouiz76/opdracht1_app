@@ -42,7 +42,7 @@
                     <a class="font-semibold text-indigo-700 hover:underline" href="{{ $leveranciers->nextPageUrl() }}">Volgende</a>
                 @endif
             </nav>
-            <a class="font-semibold text-indigo-700 hover:underline" href="{{ route('dashboard') }}">Home</a>
+            <a class="rounded-md border border-gray-400 bg-white px-4 py-2 font-semibold text-gray-800 hover:bg-gray-50" href="{{ route('dashboard') }}">Home</a>
         </div>
     </div>
 </x-app-layout>

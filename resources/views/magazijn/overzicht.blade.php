@@ -76,6 +76,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <x-paginering :pagina="$magazijnItems" />
                     </div>
                 </div>
             </div>

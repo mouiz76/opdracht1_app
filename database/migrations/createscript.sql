@@ -1,15 +1,12 @@
+-- Historisch script van opdracht 1. Selecteer vooraf een leeg MySQL-schema.
 -- Step: 01
 -- Goal: Create a new database jamin_magazijn
-DROP DATABASE IF EXISTS `jamin_magazijn`;
-CREATE DATABASE IF NOT EXISTS `jamin_magazijn`;
-USE `jamin_magazijn`;
 
 
 -- Step: 02
 -- Goal: Create stamtabel Product
-DROP TABLE IF EXISTS Product;
 
-CREATE TABLE IF NOT EXISTS Product
+CREATE TABLE Product
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,Naam                VARCHAR(50)                     NOT NULL
@@ -41,9 +38,8 @@ VALUES
 
 -- Step: 03
 -- Goal: Create stamtabel Leverancier
-DROP TABLE IF EXISTS Leverancier;
 
-CREATE TABLE IF NOT EXISTS Leverancier
+CREATE TABLE Leverancier
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,Naam                VARCHAR(50)                     NOT NULL
@@ -69,9 +65,8 @@ VALUES
 
 -- Step: 04
 -- Goal: Create stamtabel Allergeen
-DROP TABLE IF EXISTS Allergeen;
 
-CREATE TABLE IF NOT EXISTS Allergeen
+CREATE TABLE Allergeen
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,Naam                VARCHAR(30)                     NOT NULL
@@ -95,9 +90,8 @@ VALUES
 
 -- Step: 05
 -- Goal: Create koppeltabel Magazijn
-DROP TABLE IF EXISTS Magazijn;
 
-CREATE TABLE IF NOT EXISTS Magazijn
+CREATE TABLE Magazijn
 (
     Id                          TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,ProductId                   TINYINT         UNSIGNED        NOT NULL
@@ -131,9 +125,8 @@ VALUES
 
 -- Step: 06
 -- Goal: Create koppeltabel ProductPerAllergeen
-DROP TABLE IF EXISTS ProductPerAllergeen;
 
-CREATE TABLE IF NOT EXISTS ProductPerAllergeen
+CREATE TABLE ProductPerAllergeen
 (
     Id                  TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,ProductId           TINYINT         UNSIGNED        NOT NULL
@@ -166,9 +159,8 @@ VALUES
 
 -- Step: 07
 -- Goal: Create koppeltabel ProductPerLeverancier
-DROP TABLE IF EXISTS ProductPerLeverancier;
 
-CREATE TABLE IF NOT EXISTS ProductPerLeverancier
+CREATE TABLE ProductPerLeverancier
 (
     Id                          TINYINT         UNSIGNED        NOT NULL    AUTO_INCREMENT
    ,LeverancierId               TINYINT         UNSIGNED        NOT NULL
