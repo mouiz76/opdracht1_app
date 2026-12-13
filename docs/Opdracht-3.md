@@ -3,20 +3,20 @@
 ## Installatie en gebruik
 
 1. Maak met `mysqldump --single-transaction --routines --no-tablespaces` een back-up van je bestaande MySQL-schema. Bewaar de back-up buiten de repository.
-2. Start MySQL en voer in het Laravel-project `php artisan migrate` uit.
+2. Start MySQL en voer in het Laravel-project `php artisan migrate --seed` uit.
 3. Bouw de frontend met `npm run build` en start Laravel met `php artisan serve`.
-4. Log in als manager of met een bestaande beheerder. Open **Wijzigen Leveranciers** op het dashboard.
+4. Log in met het manageraccount `manager@jamin.nl` (wachtwoord `password`) of
+   registreer een nieuw account en kies bij **Rol** de optie **Manager**.
+   Open daarna **Wijzigen Leveranciers** op de homepage.
 
 Gebruik [Create-script-Jamin.sql](Create-script-Jamin.sql) als afzonderlijke
 database-export voor een leeg MySQL-schema. Het script bevat de zeven
 domeintabellen, testgegevens, zes foreign keys en negen procedures.
 Laravel maakt bij een volledige installatie ook de eigen frameworktabellen aan.
-Het exportbestand bevat uitsluitend domeingegevens uit een vers gemigreerde
-testdatabase. Voor de eerdere opdrachten gebruikt de export de bestaande
-projectfixtures, waaronder de leveringshistorie, en voor opdracht 3 de zes
-contactrecords uit de projectfixture. De dubbele bron-ID 14 is gecorrigeerd met
-ID 14 voor de levering van 10 oktober 2024 en ID 15 voor de levering van
-19 oktober 2024. Alle 17 leveringen zijn behouden.
+Het exportbestand bevat de testgegevens uit opdracht 3, inclusief de
+leveringsdatums uit april 2023. De dubbele bron-ID 14 is gecorrigeerd met
+ID 14 voor de levering van 10 april 2023 en ID 15 voor de levering van
+19 april 2023. Alle 17 leveringen zijn behouden.
 
 De bestaande lokale database had 21 leveringen en zes gekoppelde leveranciers.
 Na een lokale back-up is alleen de migratie voor de twee nieuwe procedures
@@ -54,13 +54,11 @@ De standaardtests gebruiken SQLite in het geheugen. De MySQL-featuretests slaan 
 als `JAMIN_MYSQL_TEST_DATABASE` ontbreekt. Ze gebruiken de MySQL-host en
 inloggegevens uit de lokale Laravel-configuratie.
 
-Voor scenario 2 zet je lokaal `APP_ENV=local` en
-`JAMIN_SIMULEER_LEVERANCIERSSTORING=true` in `.env`. Gebruik voor de demo een
-apart schema met de testgegevens en een manageraccount. Voer `php artisan config:clear`
-uit en herstart `php artisan serve`. Bij De Bron met mobielnummer `06-39398825`
-veroorzaakt de procedure een SQL-fout vlak voor de commit en draait MySQL beide
-tabelwijzigingen terug. De instelling werkt alleen in `local` en `testing`.
-Zet de instelling na de demo terug op `false`.
+Scenario 2 werkt zonder extra instelling. `LeverancierBeheer::heeftTechnischeStoring()`
+geeft voor De Bron `true`. De procedure `sp_WijzigLeverancier` voert dan beide
+updates uit, geeft vlak voor de commit een SQL-fout en MySQL draait beide
+tabelwijzigingen terug. De gebruiker ziet de storingsmelding en gaat na
+3 seconden terug naar Leverancier Details.
 
 Opdracht 1 leest via Eloquent, met joins en databasepaginering. De overzichten
 van opdrachten 2 en 3 gebruiken PDO via Laravel en geparametriseerde
@@ -69,19 +67,13 @@ procedureaanroepen. Elk overzicht toont maximaal vier records per pagina.
 De [demo](../vids/opdracht3-jamin.mp4) toont de browserstappen, paginering en een
 weergave van de MySQL-gegevens en relaties.
 
-## Eindcontrole van 29 november 2026
+## Verwerking feedback van 2 december 2026
 
-| Eis | Status | Bestand en bewijs |
-|---|---|---|
-| Paginering in alle zes overzichten | Voltooid | `MagazijnController`, `LeverancierController` en `LeverancierBeheer`. Pest bevestigde de limiet van vier en de volgende en vorige pagina. |
-| Astra Sweets wijzigen | Voltooid | `LeverancierBeheerController` en `sp_WijzigLeverancier`. Chrome toonde de exacte succesmelding en keerde na circa 3,13 seconden terug. MySQL bevatte beide nieuwe waarden. |
-| Storing bij De Bron en rollback | Voltooid | `LeverancierBeheerController` en `db/opdracht3-procedures.sql`. Chrome toonde de exacte foutmelding en keerde na circa 3,05 seconden terug. Pest bevestigde rollback van beide tabellen bij simulatie en bij een fout uit een MySQL-trigger. Productiemodus negeerde de simulatie. |
-| MVC, OOP, PDO en MySQL | Voltooid | `routes/web.php`, controllers, modellen, Blade en de gebonden procedureaanroepen. De afzonderlijke SQL-import bevestigde negen procedures. |
-| Database, kolommen en relaties | Voltooid | [Specificatie](Database-Specificatie-Tabellen.docx) en [export](Create-script-Jamin.sql). MySQL bevestigde zeven tabellen, vier systeemvelden per tabel, zes foreign keys, zes gekoppelde leveranciers en 17 unieke leveringen. |
-| Vier schermen, acht velden en navigatie | Voltooid | `dashboard.blade.php` en de drie views in `leverancier/beheer`. Gecontroleerd via Blade, Chrome en de video. |
-| Vergelijking met officiële wireframes en originele testdata | Niet gecontroleerd | Die bronnen waren niet beschikbaar in de projectmap. De aanwezige projectfixtures, schermen en de aangeleverde opdrachttekst zijn gecontroleerd. |
-| Testen en Nederlandstalige documentatie | Voltooid | [Testplan](Testplan.docx), [testrapport](Testrapport.docx) en [klasse-diagram](Klasse-diagram.md). 45 Pest-tests met 183 asserties en 38 controles van opdracht 2 geslaagd. Een afzonderlijk docentenformat was niet beschikbaar. |
-| SQL-create-script, procedures en export | Voltooid | [Volledige export](Create-script-Jamin.sql) en [losse procedures](../db/alle-procedures.sql) zijn succesvol geïmporteerd in afzonderlijke MySQL-schema's. |
-| Video van maximaal 60 seconden | Voltooid | [Browserdemo](../vids/opdracht3-jamin.mp4). FFprobe mat 47,04 seconden. Beide meldingen en het overzicht van tabellen, relaties en waarden zijn zichtbaar. |
-| Featurebranch en minimaal tien betekenisvolle commits | Voltooid | `feature_wijzigen_leverancier` bevat de implementatie, tests, migraties en inleverbestanden. |
-| Nieuwe wijzigingen samenvoegen, publiceren en inleveren | Niet voltooid | De wijzigingen blijven op de featurebranch. Publicatie en Canvas-inlevering volgen afzonderlijk. |
+| Feedback | Aanpassing |
+|---|---|
+| Niet de juiste gebruikersrol | Bij registratie kies je de rol uit een lijst (Manager, Magazijnmedewerker of Klant). De link **Wijzigen Leveranciers** is alleen zichtbaar voor de rol manager, ook als die met hoofdletters is opgeslagen. De seeder maakt het account `manager@jamin.nl` aan. |
+| Geen happy en geen unhappy scenario | Scenario 1 (Astra Sweets) slaat Mobiel en Straatnaam op. Scenario 2 (De Bron) geeft altijd de storingsmelding en hoeft niet meer via `.env` aangezet te worden. Beide keren na 3 seconden terug naar Leverancier Details. |
+| Tabel Contact ontbrak in de specificatie | [Database-Specificatie-Tabellen.docx](Database-Specificatie-Tabellen.docx) volgt het sjabloon en bevat alle zeven tabellen, ook Contact. |
+| Klassendiagram niet compleet | [Klasse-diagram.md](Klasse-diagram.md) bevat de controller, het request, het model, de gebruiker, de entiteiten Leverancier en Contact en alle relaties. |
+| Testplan en testrapport niet conform format | [Testplan.docx](Testplan.docx) en [Testrapport.docx](Testrapport.docx) volgen het format, met de kolommen TestId, Ik doe, Ik zie en Ik verwacht. |
+| Geen unittests | `tests/Unit/LeverancierBeheerTest.php` test de methodes `offsetVoorPagina()` en `heeftTechnischeStoring()`. |
