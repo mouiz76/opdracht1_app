@@ -43,15 +43,15 @@ test('een klant en een magazijnmedewerker zien de link wijzigen leveranciers nie
         ->get(route('dashboard'))->assertOk()->assertDontSee('Wijzigen Leveranciers');
 })->with(['klant', 'magazijnmedewerker']);
 
-test('mysql levert vier leveranciers op de eerste pagina en twee op de tweede', function () {
+test('mysql levert vier leveranciers op de eerste pagina en drie op de tweede', function () {
     gebruikLeveranciersTestdatabase();
     $this->actingAs(User::factory()->make(['role' => 'manager']));
 
     $this->get(route('leverancier.beheer.index'))->assertOk()
-        ->assertViewHas('leveranciers', fn ($pagina) => $pagina->count() === 4 && $pagina->total() === 6)
+        ->assertViewHas('leveranciers', fn ($pagina) => $pagina->count() === 4 && $pagina->total() === 7)
         ->assertSee('Volgende')->assertSee('Astra Sweets')->assertDontSee('De Bron');
     $this->get(route('leverancier.beheer.index', ['page' => 2]))->assertOk()
-        ->assertViewHas('leveranciers', fn ($pagina) => $pagina->count() === 2)
+        ->assertViewHas('leveranciers', fn ($pagina) => $pagina->count() === 3)
         ->assertSee('Vorige')->assertSee('De Bron')->assertDontSee('Astra Sweets');
 });
 
@@ -109,7 +109,7 @@ test('bestaande leveranciersroutes en levering gebruiken hun eerdere procedures'
     $this->actingAs(User::factory()->make());
 
     $this->get(route('leverancier.overzicht'))->assertOk()->assertSee('Volgende')->assertDontSee('Quality Street')
-        ->assertViewHas('leveranciers', fn ($pagina) => $pagina->count() === 4 && $pagina->total() === 6);
+        ->assertViewHas('leveranciers', fn ($pagina) => $pagina->count() === 4 && $pagina->total() === 7);
     $this->get(route('leverancier.overzicht', ['page' => 2]))->assertOk()->assertSee('Vorige')->assertSee('Quality Street');
     $this->get(route('leverancier.geleverde-producten', 1))->assertOk()->assertSee('Mintnopjes');
     $this->get(route('leverancier.geleverde-producten', [1, 'page' => 2]))->assertOk()

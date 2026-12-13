@@ -60,11 +60,11 @@ echo "--- TEST GROEP 1: Stored Procedures Sanity & Veiligheid ---\n";
 
 // sp_GetLeveranciersOverzicht
 $leveranciers = DB::select('CALL sp_GetLeveranciersOverzicht()');
-assertTest('sp_GetLeveranciersOverzicht geeft 6 leveranciers terug', count($leveranciers) === 6);
+assertTest('sp_GetLeveranciersOverzicht geeft 7 leveranciers terug', count($leveranciers) === 7);
 assertTest('sp_GetLeveranciersOverzicht sorteert op AantalProducten DESC (hoogste eerst)',
     $leveranciers[0]->AantalProducten >= $leveranciers[1]->AantalProducten &&
     $leveranciers[4]->Naam === 'Basset' && $leveranciers[4]->AantalProducten === 1 &&
-    $leveranciers[5]->Naam === 'Quality Street' && $leveranciers[5]->AantalProducten === 0
+    $leveranciers[6]->Naam === 'Quality Street' && $leveranciers[6]->AantalProducten === 0
 );
 
 // sp_GetGeleverdeProducten
