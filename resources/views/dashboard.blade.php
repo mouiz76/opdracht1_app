@@ -64,6 +64,12 @@
                             Wijzigen Leveranciers
                         </a>
                     @endcan
+                    @can('bekijk-allergenen')
+                        <a href="{{ route('allergeen.overzicht') }}"
+                           class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-semibold rounded-md hover:bg-green-700 shadow-sm">
+                            Overzicht Allergenen
+                        </a>
+                    @endcan
                 </div>
             </div>
         </div>
